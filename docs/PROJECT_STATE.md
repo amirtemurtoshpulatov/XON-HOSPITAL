@@ -1,6 +1,6 @@
 # XON Hospital — concise handoff
 
-Updated: 2026-11-20. Read this and AGENTS.md before continuing. Verify live state before new claims.
+Updated: 2026-12-07. Read this and AGENTS.md before continuing. Verify live state before new claims.
 
 ## Project and authority
 
@@ -9,7 +9,7 @@ Updated: 2026-11-20. Read this and AGENTS.md before continuing. Verify live stat
 - Fornex VPS162.248.165.149, Ubuntu24.04, 1CPU /2GB RAM /20GB disk +2GB swap. Checkout `/opt/xon-hospital`.
 - Locales: ru, uz, en, kk, tg. Publish translated URLs only when actual content exists.
 - User authorizes improvements, verification and deployment; preserve CMS edits, navy/gold brand and transparent logo. Avoid repeated permission questions.
-- **Do NOT add XON to Google Business Profile. Latest task: inpatient content enrichment published on all5 locales; CRM repair is complete.** The draft UI was closed; do not resume profile creation or terms acceptance.
+- **Do NOT add XON to Google Business Profile. Latest task: Dec7 shared price catalogue published on Fornex; details below.** The draft UI was closed; do not resume profile creation or terms acceptance.
 - Skills are installed independently of this chat. Discover them in a new chat. This file is project context, not model memory; do not copy every skill into the prompt.
 
 ## Owner-confirmed facts
@@ -47,13 +47,25 @@ Updated: 2026-11-20. Read this and AGENTS.md before continuing. Verify live stat
 ## Source, deployment and recovery
 
 - Local main pushes to **codex/vps-production**. Remote main diverges; do NOT force-push it. Production pulls `git pull --ff-only origin codex/vps-production`.
-- Web/tooling source c1da8ae deployed on Nov20. It includes pending Nov19 repairs plus the CRM interaction/role guidance fixes. Production Docker build passed; old image retained as rollback-crm-20261120. Documentation-only commits do not require a web rebuild.
+- Web/tooling source **f47eafc** deployed Dec7, including prior navigation9b12d7e and the shared price catalogue. Production Docker build passed; previous web image retained as **rollback-prices-20261207**. Documentation-only commits do not require a web rebuild.
 - See docs/DEPLOYMENT.md. Never print .env.production, credentials or patient data.
 - Preserve previous web image rollback tag before builds. Existing rollback-1a7ef50 and rollback-before-local-seo tags retained. Keep old web serving during build. Do not prune volumes.
 - Build web with production Compose; tooling-only changes: `docker compose --env-file .env.production -f compose.production.yml build migrate`. Run CLI via `run --rm migrate pnpm exec tsx src/scripts/…`.
 - Root-only, integrity-checked pg_dump gzip backups in `/opt/xon-backups`: before-evidence, before-doctor-focus, before-local-seo, before-service-content, before-prevention-expansion (all20261119).
-- Disk80% at latest login; monitor before large rebuilds. No uncontrolled image/cache/volume cleanup.
-- Nov20 inpatient update: server checkout/tooling a34d000; web remains c1da8ae because this is CMS content only (force-dynamic public pages). Only migrate/tooling image rebuilt. Root-only checked backup /opt/xon-backups/before-inpatient-20261120.sql.gz. No schema change or web restart needed.
+- Dec7 tooling export temporarily filled disk. Removed only unused build cache older than24h using `docker builder prune --force --filter until=24h`; runtime, rollback images, media and database volumes retained. Approximately5GB remained after the new build. Monitor before large rebuilds; no uncontrolled image/cache/volume cleanup.
+- Nov20 inpatient content update a34d000 was tooling/CMS only; Dec7 web now incorporates it and subsequent navigation changes. Root-only checked backup /opt/xon-backups/before-inpatient-20261120.sql.gz remains.
+
+## Shared price catalogue — Dec7
+
+- Owner supplied ten billing screenshots plus a laboratory screenshot. Published **118 active positions**, with five complete locale translations. Added to `/[locale]/prices`, eight related service pages and five existing doctor profiles. Shared collection **«Цены и программы»** supplies all views; changes in CMS propagate without duplicating price tables. Search, category buttons, physician filter, empty/reset state and mobile layout are implemented. ECG and procedural-room service pages were added to navigation and sitemap (16 active navigation services; check-up remains excluded).
+- Breakdown: ultrasound22, ECG2, neurology2, procedural room42, gastroenterology2, gynecology13, ENT1, laboratory34. Duplicate thyroid/ozone rows and repeated inpatient laboratory panel merged. Condyloma removal is a range500,000–1,500,000 because the three variants were not identified. Cervical biopsy800,000 verified from enlarged source.
+- Owner confirmed hernia tariffs are **courses**, not consultations: cervical10,000,000 and spinal/back8,000,000UZS. Do not infer a lumbar location or a course duration from that screenshot. Existing inpatient policy (from10days) is separate.
+- **10 records remain inactive**: cardiology250,000, pediatrics180,000 and allergy250,000 (owner says no such specialists currently); seven lab rows with9999 (SVER-T, RW, pathogenic fungi, demodex, scabies, leishmaniasis, candida) pending real-price confirmation. Glucose is20,000 in both source panels, no conflict.
+- **Pending owner clarification:** names of the two ultrasound doctors. User explicitly says they differ; never assume Hursand/Shakhlo from the billing executor. Common ultrasound rates are published on the service page but have no physician associations yet. Other rates use existing CMS service→doctor associations: LiLi/Fayzullo2 each, Hursand2, Makhina13, Asilbek1. No new doctor or primaryPrice fabricated.
+- Schema migration `20261207_074159_price_catalog` applied successfully. Additive category/subgroup/range/import/source fields plus physician relations, preserving old rows. Upgrade tested on a synthetic old-schema price12345 (preserved); clean PostgreSQL install,128-row import, five×128 translations and repeat migration/import tested. Disposable QA DBs named `xon_price_upgrade_20261207` / `xon_price_clean_20261207` contain synthetic data only.
+- Production backup `/opt/xon-backups/before-prices-20261207.sql.gz`, root/mode600,113978bytes, gzip checked. Before production import the prices table was empty. New web started before import so inactive entries were never exposed by the old API. Production import128 new/118active/10inactive; repeat dry-run0new/128preserved. Import script never overwrites existing importKeys and saves all translations before publishing each row in one transaction.
+- Public price read ACL only returns active rows; private sourceNote is staff-only. Editor writes permitted, manager/anonymous denied; validation rejects inverted ranges on create and partial updates. **Do not roll back to the old web after import without retaining this read ACL**: older API versions exposed inactive prices. No patient/lead/staff data altered.
+- Verification: TypeScript, targeted ESLint,12 focused Vitest tests and production Docker build passed. Local responsive checks390/768/1280/1920; live desktop/mobile390 search, empty-reset, physician filter and doctor navigation passed with no console errors or horizontal overflow. Live HTTP checks18 pages: all200, correct counts/canonical/lang, oneH1, no noindex. Public API118 active/0inactive/private notes absent; sitemap includes prices/ECG/procedures for all5locales. Report `/private/tmp/xon-prices-live-20261207.json`; screenshots `/private/tmp/xon-prices-live-20261207.jpg`, `/private/tmp/xon-prices-mobile-20261207.jpg`. This verifies publication/crawlability, not Google indexing or ranking.
 - SSH sessions may expire. Credentials shared in earlier screenshots must never be stored in this document.
 
 ## Checks and realistic next work
