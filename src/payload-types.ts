@@ -1021,6 +1021,8 @@ export interface Service {
   createdAt: string;
 }
 /**
+ * Единый прайс для страницы «Цены», направлений и карточек врачей. Неактивные позиции посетителям не видны.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "prices".
  */
@@ -1028,12 +1030,33 @@ export interface Price {
   id: number;
   title: string;
   description?: string | null;
+  category?:
+    | (
+        | 'ultrasound'
+        | 'ecg'
+        | 'neurology'
+        | 'procedures'
+        | 'cardiology'
+        | 'gastroenterology'
+        | 'gynecology'
+        | 'pediatrics'
+        | 'ent'
+        | 'allergy'
+        | 'laboratory'
+        | 'other'
+      )
+    | null;
+  subgroup?: string | null;
   price?: number | null;
+  maxPrice?: number | null;
   priceLabel?: string | null;
   currency?: ('UZS' | 'USD') | null;
   service?: (number | null) | Service;
+  doctors?: (number | Doctor)[] | null;
   active?: boolean | null;
   sortOrder?: number | null;
+  importKey?: string | null;
+  sourceNote?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1774,12 +1797,18 @@ export interface ServicesSelect<T extends boolean = true> {
 export interface PricesSelect<T extends boolean = true> {
   title?: T;
   description?: T;
+  category?: T;
+  subgroup?: T;
   price?: T;
+  maxPrice?: T;
   priceLabel?: T;
   currency?: T;
   service?: T;
+  doctors?: T;
   active?: T;
   sortOrder?: T;
+  importKey?: T;
+  sourceNote?: T;
   updatedAt?: T;
   createdAt?: T;
 }

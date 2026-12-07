@@ -3,6 +3,14 @@ import { translate } from './xonCopy'
 
 const baseSlugs = ['neurology', 'orthopedics', 'gastroenterology', 'dermatology', 'check-up', 'rehabilitation'] as const
 const additional = {
+  ecg: [
+    ['ЭКГ', 'EKG', 'ECG', 'ЭКГ', 'ЭКГ'],
+    ['Электрокардиография для взрослых и детей. Уточните подготовку и время исследования при записи.', 'Kattalar va bolalar uchun elektrokardiografiya. Tayyorgarlik va tekshiruv vaqtini yozilishda aniqlashtiring.', 'Electrocardiography for adults and children. Ask about preparation and appointment times when booking.', 'Ересектер мен балаларға электрокардиография. Дайындық пен уақытты жазылғанда нақтылаңыз.', 'Электрокардиография барои калонсолон ва кӯдакон. Омодагӣ ва вақти ташхисро ҳангоми сабт аниқ кунед.'],
+  ],
+  procedures: [
+    ['Процедурный кабинет', 'Muolaja xonasi', 'Treatment room', 'Емшара кабинеті', 'Ҳуҷраи муолиҷа'],
+    ['Процедуры, препараты и расходные материалы по назначению врача. Состав и стоимость согласуются перед проведением.', 'Shifokor tayinloviga ko‘ra muolajalar, dori vositalari va materiallar. Tarkibi va narxi oldindan kelishiladi.', 'Doctor-prescribed procedures, medicines and supplies. Agree the scope and cost before treatment.', 'Дәрігер тағайындаған емшаралар, дәрілер мен материалдар. Құрамы мен құны алдын ала келісіледі.', 'Муолиҷаҳо, доруҳо ва мавод бо таъиноти духтур. Муҳтаво ва нарх пешакӣ мувофиқа мешаванд.'],
+  ],
   oncology: [
     ['Онкология', 'Onkologiya', 'Oncology', 'Онкология', 'Саратоншиносӣ'],
     ['Консультация, оценка обследований и план дальнейших действий.', 'Konsultatsiya, tekshiruv natijalarini baholash va keyingi qadamlarni belgilash.', 'Consultation, review of test results and planning the next steps.', 'Кеңес беру, зерттеулерді бағалау және алдағы қадамдарды жоспарлау.', 'Машварат, арзёбии натиҷаҳои ташхис ва банақшагирии қадамҳои минбаъда.'],

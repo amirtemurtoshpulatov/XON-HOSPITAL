@@ -4,6 +4,8 @@ import { translate } from '@/lib/xonCopy'
 type Localized = Parameters<typeof translate>[1]
 
 const titles: Record<string, Localized> = {
+  ecg: ['ЭКГ в Ташкенте — цены для взрослых и детей', 'Toshkentda EKG — kattalar va bolalar uchun narxlar', 'ECG in Tashkent — adult and child prices', 'Ташкентте ЭКГ — ересектер мен балаларға бағалар', 'ЭКГ дар Тошканд — нархҳо барои калонсолон ва кӯдакон'],
+  procedures: ['Процедурный кабинет в Ташкенте — цены', 'Toshkentda muolaja xonasi — narxlar', 'Treatment room in Tashkent — prices', 'Ташкенттегі емшара кабинеті — бағалар', 'Ҳуҷраи муолиҷа дар Тошканд — нархҳо'],
   neurology: ['Невролог в Ташкенте', 'Toshkentda nevrolog', 'Neurologist in Tashkent', 'Ташкенттегі невролог', 'Асабшинос дар Тошканд'],
   orthopedics: ['Ортопед и вертебролог в Ташкенте', 'Toshkentda ortoped va vertebrolog', 'Orthopaedic and spine consultation in Tashkent', 'Ташкенттегі ортопед және вертебролог', 'Ортопед ва вертебролог дар Тошканд'],
   gastroenterology: ['Гастроэнтеролог в Ташкенте', 'Toshkentda gastroenterolog', 'Gastroenterologist in Tashkent', 'Ташкенттегі гастроэнтеролог', 'Гастроэнтеролог дар Тошканд'],

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { XonInterior } from '@/components/XonInterior'
 import { ClinicBreadcrumbs } from '@/components/ClinicBreadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
+import { XonPriceCatalog } from '@/components/XonPriceCatalog'
 import { XonVideoSection, type XonVideoItem } from '@/components/XonVideo'
 import RichText from '@/components/RichText'
 import { LeadForm } from '@/components/XonHome/LeadForm'
@@ -14,6 +15,7 @@ import { pageSEO, siteOrigin } from '@/lib/xonSeo'
 import { xonCopy } from '@/lib/xonCopy'
 import { httpsLink, officialDoctorReels, officialDoctorVideo, videoEmbed } from '@/lib/xonVideo'
 import { visitGuideSlug } from '@/lib/xonArticles'
+import { pricesForDoctor } from '@/lib/priceDirectory'
 
 type Props = { params: Promise<{ locale: SiteLocale; slug: string }> }
 
@@ -39,6 +41,7 @@ export default async function DoctorDetailPage({ params }: Props) {
 
   const ui = xonCopy(locale)
   const t = content[locale]
+  const prices = await pricesForDoctor(locale, doctor.id)
   const reels = officialDoctorReels(slug)
   const primaryVideo = (doctor.videoUrl && videoEmbed(doctor.videoUrl) ? doctor.videoUrl : null) || officialDoctorVideo(slug)
   const videos: XonVideoItem[] = [
@@ -94,6 +97,7 @@ export default async function DoctorDetailPage({ params }: Props) {
         {Boolean(doctor.procedures?.length) && <div><h3>{ui.procedures}</h3><ul>{doctor.procedures?.map((item) => <li key={item.id || item.label}>{item.label}</li>)}</ul></div>}
       </div>
     </section>}
+    {prices.length > 0 && <section className="xon-page-content"><XonPriceCatalog locale={locale} items={prices} embedded /></section>}
     <XonVideoSection locale={locale} items={videos} />
     {Boolean(doctor.credentials?.length) && <section className="xon-page-content">
       <div className="xon-section-title"><h2>{ui.education}</h2></div>

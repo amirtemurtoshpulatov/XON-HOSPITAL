@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { XonInterior } from '@/components/XonInterior'
 import { ClinicBreadcrumbs } from '@/components/ClinicBreadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
+import { XonPriceCatalog } from '@/components/XonPriceCatalog'
 import RichText from '@/components/RichText'
 import { LeadForm } from '@/components/XonHome/LeadForm'
 import { content, localeCodes, type SiteLocale } from '@/components/XonHome/content'
@@ -16,6 +17,7 @@ import { articleCopy, visitGuideSlug } from '@/lib/xonArticles'
 import { articlesForService, findService, serviceLocales } from '@/lib/clinicContent'
 import { pageSEO, siteOrigin } from '@/lib/xonSeo'
 import { serviceSearchCopy } from '@/lib/xonServiceSeo'
+import { pricesForService } from '@/lib/priceDirectory'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 
@@ -66,6 +68,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   const diagnostics = service?.diagnostics || []
   const advantages = service?.advantages || []
   const prices = service?.prices || []
+  const catalogPrices = service?.id ? await pricesForService(locale, service.id) : []
   const faq = service?.faq || []
   const articles = service?.id ? await articlesForService(locale, service.id) : []
   const url = new URL(`/${locale}/services/${slug}`, siteOrigin()).href
@@ -87,6 +90,7 @@ export default async function ServiceDetailPage({ params }: Props) {
     {(symptoms.length > 0 || conditions.length > 0) && <section className="xon-service-reasons"><div className="xon-service-reasons-head"><h2>{ui.reasons}</h2></div><div className="xon-service-reason-grid">{symptoms.length > 0 && <div><span>01</span><h3>{ui.symptoms}</h3><ul>{symptoms.map((item) => <li key={item.id || item.label}><Check size={17} />{item.label}</li>)}</ul></div>}{conditions.length > 0 && <div><span>02</span><h3>{ui.conditions}</h3><ul>{conditions.map((item) => <li key={item.id || item.label}><Check size={17} />{item.label}</li>)}</ul></div>}</div></section>}
     {diagnostics.length > 0 && <section className="xon-page-content"><div className="xon-section-title"><h2>{ui.procedures}</h2></div><div className="xon-diagnostic-grid">{diagnostics.map((item, index) => { const relatedSlug = item.service && typeof item.service === 'object' ? item.service.slug : null; const card = <><span>{String(index + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p>{item.text}</p>{relatedSlug && <ArrowUpRight />}</>; return relatedSlug ? <Link key={item.id || item.title} href={`/${locale}/services/${relatedSlug}`}>{card}</Link> : <article key={item.id || item.title}>{card}</article> })}</div></section>}
     {(advantages.length > 0 || prices.length > 0) && <section className="xon-service-evidence"><div>{advantages.length > 0 && <><h2>{ui.advantages}</h2><ul>{advantages.map((item) => <li key={item.id || item.label}><Check size={18} />{item.label}</li>)}</ul></>}</div>{prices.length > 0 && <div className="xon-service-prices"><p className="xon-label">{t.nav[3]}</p>{prices.map((item) => <div key={item.id || `${item.title}-${item.price}`}><span><strong>{item.title}</strong><small>{item.category}</small></span><b>{item.price}</b></div>)}</div>}</section>}
+    {catalogPrices.length > 0 && <section className="xon-page-content"><XonPriceCatalog locale={locale} items={catalogPrices} embedded /></section>}
     {relatedDoctors.length > 0 && <section className="xon-page-content"><div className="xon-section-title"><h2>{t.nav[1]}</h2></div><div className="xon-related-doctors">{relatedDoctors.map((doctor) => <Link key={doctor.slug} href={`/${locale}/doctors/${doctor.slug}`}><span>{doctor.specialty}</span><h3>{doctor.name}</h3><p>{doctor.experience || doctor.position}</p><ArrowUpRight /></Link>)}</div></section>}
     {faq.length > 0 && <section className="xon-page-content xon-faq"><div className="xon-section-title"><h2>{ui.faq}</h2></div><div>{faq.map((item) => <details key={item.id || item.question}><summary>{item.question}<span>+</span></summary><p>{item.answer}</p></details>)}</div></section>}
     {articles.length > 0 && <section className="xon-page-content xon-service-articles">

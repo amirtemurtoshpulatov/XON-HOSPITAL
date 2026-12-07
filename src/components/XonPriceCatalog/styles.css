@@ -1,0 +1,42 @@
+.xon-price-catalog { color: var(--xon-green); }
+.xon-interior:has(.xon-prices-directory) .xon-page-hero { min-height: 290px; padding-top: 44px; padding-bottom: 44px; }
+.xon-interior:has(.xon-prices-directory) .xon-page-title { margin-top: 24px; }
+.xon-interior:has(.xon-prices-directory) .xon-page-title h1 { font-size: clamp(44px, 6vw, 84px); line-height: .98; }
+.xon-interior:has(.xon-prices-directory) .xon-page-intro { margin-top: 22px; font-size: 17px; }
+.xon-page-content.xon-prices-directory { padding-top: 44px; }
+.xon-price-catalog > h2 { font-size: clamp(32px, 4vw, 58px); line-height: 1.05; letter-spacing: -.04em; margin: 0 0 24px; font-weight: 550; }
+.xon-catalog-note { max-width: 760px; color: #556671; font-size: 15px; line-height: 1.7; margin-bottom: 30px; }
+.xon-catalog-tools { display: flex; flex-wrap: wrap; gap: 14px; }
+.xon-catalog-search { display: flex; align-items: center; gap: 13px; padding: 0 18px; border: 1px solid var(--xon-line); background: #fff; flex: 1 1 360px; min-width: 0; }
+.xon-catalog-search svg { flex: none; color: #8d642e; }
+.xon-catalog-search input { border: 0; outline: 0; min-width: 0; width: 100%; padding: 18px 0; font: inherit; font-size: 15px; background: transparent; color: var(--xon-green); }
+.xon-catalog-search:focus-within { outline: 2px solid var(--xon-gold); outline-offset: 2px; }
+.xon-catalog-doctors { flex: 0 1 310px; min-width: 0; }
+.xon-catalog-doctors select { width: 100%; min-height: 59px; border: 1px solid var(--xon-line); background: #fff; padding: 12px; font: inherit; color: var(--xon-green); }
+.xon-catalog-categories { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.xon-catalog-categories button, .xon-catalog-empty button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--xon-line); background: transparent; color: var(--xon-green); font: inherit; font-size: 13px; cursor: pointer; }
+.xon-catalog-categories button[aria-pressed="true"] { background: var(--xon-green); color: #fff; border-color: var(--xon-green); }
+.xon-price-catalog button:focus-visible, .xon-price-catalog select:focus-visible, .xon-price-catalog a:focus-visible { outline: 2px solid var(--xon-gold); outline-offset: 3px; }
+.xon-catalog-count { color: #556671; font-size: 12px; margin: 24px 0 0; }
+.xon-catalog-groups { display: grid; gap: 44px; margin-top: 38px; }
+.xon-catalog-group > :is(h2,h3) { color: var(--xon-green); font-size: clamp(22px, 2.5vw, 32px); font-weight: 550; letter-spacing: -.025em; padding-bottom: 18px; margin: 0; border-bottom: 2px solid var(--xon-gold); }
+.xon-catalog-group ul { list-style: none; padding: 0; margin: 0; }
+.xon-catalog-group li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 30px; align-items: start; border-bottom: 1px solid var(--xon-line); padding: 22px 0; }
+.xon-catalog-group li :is(h3,h4) { margin: 0; font-size: 17px; line-height: 1.5; font-weight: 500; }
+.xon-catalog-group li > strong { font-size: 20px; line-height: 1.4; font-weight: 550; white-space: nowrap; color: #8d642e; }
+.xon-catalog-group li p { color: #556671; font-size: 13px; line-height: 1.6; margin-top: 6px; max-width: 680px; }
+.xon-catalog-doctor-links { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 9px; }
+.xon-catalog-doctor-links a, .xon-catalog-service-link { color: #556671; font-size: 12px; line-height: 1.5; text-underline-offset: 3px; }
+.xon-catalog-service-link { display: inline-block; margin-top: 8px; }
+.xon-catalog-empty { padding: 38px 0; }
+.xon-catalog-empty p { margin-bottom: 18px; }
+@media (max-width: 620px) {
+  .xon-interior:has(.xon-prices-directory) .xon-page-hero { min-height: 250px; padding-top: 35px; padding-bottom: 35px; }
+  .xon-page-content.xon-prices-directory { padding-top: 32px; }
+  .xon-catalog-tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .xon-catalog-categories { flex-wrap: nowrap; overflow-x: auto; padding: 3px 3px 10px; }
+  .xon-catalog-categories button { flex: none; }
+  .xon-catalog-group li { gap: 14px; padding: 18px 0; }
+  .xon-catalog-group li :is(h3,h4) { font-size: 14px; }
+  .xon-catalog-group li > strong { font-size: 16px; max-width: 148px; white-space: normal; text-align: right; }
+}

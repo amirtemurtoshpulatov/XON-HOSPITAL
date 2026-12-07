@@ -11,12 +11,12 @@ const groups = [
   {
     key: 'diagnostics',
     title: ['Диагностика', 'Diagnostika', 'Diagnostics', 'Диагностика', 'Ташхис'],
-    slugs: ['ultrasound', 'laboratory'],
+    slugs: ['ultrasound', 'ecg', 'laboratory'],
   },
   {
     key: 'care',
     title: ['Стационар и восстановление', 'Statsionar va tiklanish', 'Inpatient care and recovery', 'Стационар және оңалту', 'Бистарӣ ва барқарорсозӣ'],
-    slugs: ['inpatient', 'rehabilitation', 'chinese-medicine', 'salt-room'],
+    slugs: ['inpatient', 'rehabilitation', 'procedures', 'chinese-medicine', 'salt-room'],
   },
 ] as const
 
