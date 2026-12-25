@@ -39,7 +39,7 @@ ENV NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL}
 
 # The webpack cache is only useful for another build, and is not copied into
 # the standalone runtime. Drop it before committing this layer on small VPSes.
-RUN pnpm run build && rm -rf .next/cache
+RUN NODE_OPTIONS="--no-deprecation --max-old-space-size=1024" pnpm exec next build --webpack && rm -rf .next/cache
 
 # Production image, copy all the files and run next
 FROM base AS runner
