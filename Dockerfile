@@ -37,7 +37,9 @@ ENV NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL}
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
-RUN pnpm run build
+# The webpack cache is only useful for another build, and is not copied into
+# the standalone runtime. Drop it before committing this layer on small VPSes.
+RUN pnpm run build && rm -rf .next/cache
 
 # Production image, copy all the files and run next
 FROM base AS runner
