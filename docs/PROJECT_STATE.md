@@ -1,15 +1,15 @@
 # XON Hospital — concise handoff
 
-Updated: 2026-12-07. Read this and AGENTS.md before continuing. Verify live state before new claims.
+Updated: 2026-12-25 (public site recovered; DNS caches and CMS-owner setup pending). Read this and AGENTS.md before continuing. Verify live state before new claims.
 
 ## Project and authority
 
 - Source: `/Users/amir-temur/Documents/Codex/xon-hospital`. Live: https://xon-hospital.uz ; CMS: https://xon-hospital.uz/admin.
 - Next.js16.4.1 / TypeScript / React / Payload3.93 / PostgreSQL17 / Docker Compose / Caddy.
-- Fornex VPS162.248.165.149, Ubuntu24.04, 1CPU /2GB RAM /20GB disk +2GB swap. Checkout `/opt/xon-hospital`.
+- **New Fornex VPS217.177.72.38, order34-418358**, Ubuntu24.04,1CPU/1GB RAM/10GB disk,1.5GB swap. Checkout `/opt/xon-hospital`. Public recovery is verified; see Dec25 section. **Do not connect to old162.248.165.149: its SSH identity changed and it is no longer listed in the owner's account.**
 - Locales: ru, uz, en, kk, tg. Publish translated URLs only when actual content exists.
 - User authorizes improvements, verification and deployment; preserve CMS edits, navy/gold brand and transparent logo. Avoid repeated permission questions.
-- **Do NOT add XON to Google Business Profile. Latest task: Dec7 shared price catalogue published on Fornex; details below.** The draft UI was closed; do not resume profile creation or terms acceptance.
+- **Do NOT add XON to Google Business Profile. Latest task: Dec25 public site restored on a new Fornex VPS; DNS-cache propagation and new CMS owner are pending.** The draft UI was closed; do not resume profile creation or terms acceptance.
 - Skills are installed independently of this chat. Discover them in a new chat. This file is project context, not model memory; do not copy every skill into the prompt.
 
 ## Owner-confirmed facts
@@ -21,7 +21,21 @@ Updated: 2026-12-07. Read this and AGENTS.md before continuing. Verify live stat
 - Check-up packages are **in development**. No approved contents/prices. Page is a noindex status page, excluded from active offers and sitemaps.
 - Never fabricate prices, reviews, qualifications, licence details, clinician review or ranking promises.
 
-## Verified production state
+## VPS recovery — Dec25
+
+- User paid for a new VPS and explicitly requested moving the saved site to it. Native Chrome/Fornex confirms XON HOSPITAL order34-418358 at217.177.72.38, active93days. Previous order34-396337 is absent; Fornex Storage has no snapshots. User has not contacted support and asks to proceed with this new server. Do not claim recovery of old leads/accounts or untracked CMS edits without the old database.
+- Project source transferred from a local Git bundle. Docker29.1.3/Compose2.40.3 installed from Ubuntu repositories. Fresh private `.env.production` generated on VPS, mode600; secrets never printed. Existing project SSH key does not authenticate to the new VPS. Automatic approval review rejected adding it permanently to root authorized_keys; **do not retry or bypass without new explicit permission for that access change**. Continue through the user's authorized password session/multiplex socket. No keys or other access were changed.
+- Root SSH password was supplied in the Dec25 screenshot; never store it here. Current temporary ControlPath `/private/tmp/xon-recovery-ssh.sock`; sessions may expire.
+- Fresh PostgreSQL schema migrations and saved-content scripts completed: seedClinic, updateClinicFacts, expandDoctorFocus, enrichServiceContent, enrichInpatient, publishEvidenceArticles, expandPreventionArticles, importPrices20261207. Import log:128new/118active/10inactive. This restores source-backed public content, not the deleted production database. No old leads/users were imported from local test databases.
+- Web build initially failed at Node's default~500MB heap on the smaller VPS. Dockerfile commits4c75fd7/05e5981 remove transient `.next/cache` before layer export and use a build-only1024MB heap. **Second production build succeeded**, including TypeScript. Web, Caddy and healthy PostgreSQL are up with restart policies. Logs: `/tmp/xon-restore-tooling.log`, `/tmp/xon-restore-services.log`, `/tmp/xon-restore-web-build.log`, `/tmp/xon-restore-start.log`. Web source05e5981; working image tagged **recovered-20261225**. Tooling image removed after import; **build migrate image before the next CLI maintenance task**. Never prune database/media volumes.
+- Swap:1GB `/swapfile` plus512MB `/swap-recovery`, both persisted in fstab. After successful startup, removed only unused build cache (2.371GB reclaimed). Root disk59% used/~3.9GB free. Initial runtime sample: web147MiB, PostgreSQL57MiB, Caddy30MiB; these are a time-bound baseline, not a load-capacity guarantee.
+- User logged into Webname themselves. In DNS panel738437 two duplicate root A records were found, both pointing to old162.248.165.149. **Both now point to217.177.72.38, TTL300**, saved and observed in UI. All four authoritative DNS servers and public1.1.1.1/8.8.8.8 confirm new IP. **At16:27 Asia/Tashkent Dec25 the home router resolver192.168.1.1 still returned old162.248.165.149 with4574seconds TTL (~76minutes remaining, about17:44 if it expires normally)**. This explains the local browser SSL_PROTOCOL_ERROR. No relevant /etc/hosts override found. Chrome Secure DNS is enabled with the OS/default provider; only inspected, no browser/network/privacy settings changed. **New VPS HTTPS certificates are valid**: strict curl --resolve checks of /ru and /ru/prices returned200; www HTTPS returned301 to canonical root. NS and MX/CNAME records were preserved. Do not bypass browser certificate warnings or claim every resolver has propagated.
+- Verified restored DB:11doctors,17services,3CMS articles,118active prices,10inactive prices; initially0users/0leads. Full strict-HTTPS audit directed to the new VPS: **192 unique sitemap URLs,0 page issues** (status, metadata, language, canonical, structured data). Report `/private/tmp/xon-recovery-seo-20261225.json` on Mac. Cyrillic physician-name title matches across locales are expected.
+- Visual/functional QA used a temporary encrypted SSH forward127.0.0.1:3041→web172.18.0.3:3000, because local DNS still resolved the retired server. Confirmed restored logo/styles, price search118→1, mobile390px/no overflow, no browser JS errors. Sent a clearly labelled synthetic booking; UI confirmed success, SQL confirmed id1 with RECOVERY_TEST_20261225 marker, then **deleted only that test record** using id/name/comment guards. Public anonymous GET/api/leads returned403. QA preview was closed; the forward was reopened for the pending first-owner form (no password entered/submitted). Close it when finished. Proof `/private/tmp/xon-restored-vps-20261225.jpg`, `/private/tmp/xon-recovery-booking-20261225.jpg`, `/private/tmp/xon-recovery-mobile-20261225.jpg`.
+- Integrity-checked restored-public DB backup (before any account/test lead): `/opt/xon-backups/restored-public-20261225.sql.gz`, mode600/root,124927bytes. Extra copy on user's Mac `/Users/amir-temur/Documents/Codex/xon-hospital-recovery/restored-public-20261225.sql.gz`, mode600, parent0700. This contains reconstructed public content, **not the old production leads/accounts**.
+- GA4 public measurement ID restored in new env and present in SSR HTML; old server's Data API private credential is unavailable. Do not claim restored dashboard statistics until reconnected. **New CMS owner must still be initialized securely**; chief email remains amirtemurtoshpulatov@gmail.com. User was asked for an app password; no answer yet. Prefer user entering it directly in first-owner form through a temporary SSH preview if DNS is still cached. First account hook assigns owner. Never enter/change a password via browser yourself; hand it over to the user. Setup route is restricted to SSH client public IP via ADMIN_SETUP_IP. Do not import test credentials or reuse SSH password as CMS password.
+
+## Historical verified production state — Nov19–20
 
 - HTTPS, admin and local assets run on Fornex, without a runtime dependency on Render. Transparent brand asset public/xon-hospital-logo.webp; favicon version3 and ICO return200. OG fallback also uses transparent WebP.
 - Google verification file google0160f4bd915f0982.html works at root and five language paths. Preserve Caddy responses.
@@ -47,13 +61,13 @@ Updated: 2026-12-07. Read this and AGENTS.md before continuing. Verify live stat
 ## Source, deployment and recovery
 
 - Local main pushes to **codex/vps-production**. Remote main diverges; do NOT force-push it. Production pulls `git pull --ff-only origin codex/vps-production`.
-- Web/tooling source **f47eafc** deployed Dec7, including prior navigation9b12d7e and the shared price catalogue. Production Docker build passed; previous web image retained as **rollback-prices-20261207**. Documentation-only commits do not require a web rebuild.
+- Current recovered web source **05e5981** on the new VPS; working image **recovered-20261225**. Previous Dec7 sourcef47eafc and its rollback tags were on the old server and are unavailable here. Documentation-only commits do not require a web rebuild.
 - See docs/DEPLOYMENT.md. Never print .env.production, credentials or patient data.
-- Preserve previous web image rollback tag before builds. Existing rollback-1a7ef50 and rollback-before-local-seo tags retained. Keep old web serving during build. Do not prune volumes.
+- Preserve the current web image rollback tag before future builds. Only recovered-20261225 is confirmed on the new VPS; historical old-server rollback tags are unavailable. Keep web serving during build. Do not prune volumes.
 - Build web with production Compose; tooling-only changes: `docker compose --env-file .env.production -f compose.production.yml build migrate`. Run CLI via `run --rm migrate pnpm exec tsx src/scripts/…`.
-- Root-only, integrity-checked pg_dump gzip backups in `/opt/xon-backups`: before-evidence, before-doctor-focus, before-local-seo, before-service-content, before-prevention-expansion (all20261119).
+- Historical root-only Nov19/Dec7 backups were in `/opt/xon-backups` on the **old, unavailable server**. On the new VPS and Mac, the available backup is restored-public-20261225.sql.gz described above. Do not imply old production leads/accounts were recovered.
 - Dec7 tooling export temporarily filled disk. Removed only unused build cache older than24h using `docker builder prune --force --filter until=24h`; runtime, rollback images, media and database volumes retained. Approximately5GB remained after the new build. Monitor before large rebuilds; no uncontrolled image/cache/volume cleanup.
-- Nov20 inpatient content update a34d000 was tooling/CMS only; Dec7 web now incorporates it and subsequent navigation changes. Root-only checked backup /opt/xon-backups/before-inpatient-20261120.sql.gz remains.
+- Nov20 inpatient content update a34d000 was tooling/CMS only; Dec7 web incorporates it and subsequent navigation changes. The historical checked backup /opt/xon-backups/before-inpatient-20261120.sql.gz was on the old unavailable server.
 
 ## Shared price catalogue — Dec7
 
@@ -87,7 +101,7 @@ Updated: 2026-12-07. Read this and AGENTS.md before continuing. Verify live stat
 - Evidence screenshots `/private/tmp/xon-search-performance-20261120.png`, `/private/tmp/xon-oncology-indexed-20261120.png`, `/private/tmp/xon-inpatient-indexed-20261120.png`. Search Console data is provisional and time-bound; do not promise exact ranking dates.
 - Inpatient QA: TypeScript/targeted ESLint passed; isolated SQLite publication and repeat dry-run0 passed; production PostgreSQL update5 locales/repeat0. All5 public URLs200, matching canonical/lang, oneH1, no noindex,6 rendered content headings/5FAQs/3facts and new meta descriptions; /private/tmp/xon-inpatient-live-20261120.json. Browser desktop1280/mobile390: no mobile overflow, readable text, FAQ duration answer opens, no JS error logs. Screenshot /private/tmp/xon-inpatient-mobile-20261120.png. General preparation checked against NHS hospital admission guidance; clinic-specific requirements still to be confirmed.
 
-## CRM and Analytics — Nov20 repair
+## Historical CRM and Analytics — Nov20 repair (old VPS)
 
 - User-designated chief: amirtemurtoshpulatov@gmail.com. Existing account promoted to owner on Nov19. Roles: owner (all + staff + lead deletion), manager (leads/status/comments; no deletion), editor (site content; no leads). Users cannot escalate their own role; last owner protected from demotion/self-deletion.
 - Schema migration20261119_175235_crm_roles_comments applied successfully Nov19 after checked backup `/opt/xon-backups/before-crm-20261119.sql.gz`. Separate PostgreSQL clean-install/upgrade/repeat migration test passed. No new schema change for Nov20 repair.
